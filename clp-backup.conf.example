@@ -1,0 +1,37 @@
+# ============================================================
+# CloudPanel Backup Configuration
+# Copy this file to /etc/clp-backup.conf and edit values:
+#   cp clp-backup.conf.example /etc/clp-backup.conf
+#   nano /etc/clp-backup.conf
+# ============================================================
+
+# ----- Cloud Storage (via rclone) -----
+# Remote name and destination path from rclone config
+# Examples:
+#   gdrive:MyBackups           (Google Drive)
+#   s3:my-bucket/backups       (AWS S3)
+#   b2:my-bucket/backups       (Backblaze B2)
+#   dropbox:backups            (Dropbox)
+#   onedrive:backups           (OneDrive)
+REMOTE_BASE="your-rclone-remote:your-backup-folder"
+
+# Path to rclone config file
+RCLONE_CONF="/root/.config/rclone/rclone.conf"
+
+# ----- MySQL -----
+MYSQL_HOST="127.0.0.1"
+MYSQL_PORT="3306"
+MYSQL_USER="root"
+MYSQL_PASS="your_mysql_root_password"
+
+# ----- Backup Settings -----
+# Retention period in days (default: 90)
+RETENTION_DAYS=90
+
+# Directories to exclude from files backup (comma separated)
+EXCLUDE_DIRS="vendor,node_modules,storage/logs"
+
+# ----- Paths (usually no need to change) -----
+DB_SQ3="/home/clp/htdocs/app/data/db.sq3"
+TEMP_DIR="/tmp/clp-backup"
+LOG_FILE="/var/log/clp-backup.log"
