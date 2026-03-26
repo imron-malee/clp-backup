@@ -101,6 +101,12 @@ fi
 
 for SITE_USER in $USERS; do
 
+  VALID=$(sqlite3 "$DB_SQ3" "SELECT COUNT(*) FROM site WHERE user='$SITE_USER';")
+  if [ "$VALID" -eq 0 ]; then
+    log "ERROR: Site user not found in CloudPanel: $SITE_USER — skipping"
+    continue
+  fi
+
   SITE_TEMP="$TEMP_DIR/$SITE_USER"
   mkdir -p "$SITE_TEMP"
   REMOTE_PATH="$REMOTE_BASE/$DATE/$TIME_SLOT/home/$SITE_USER"
