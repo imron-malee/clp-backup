@@ -17,6 +17,15 @@ fi
 
 source "$CONFIG_FILE"
 
+# ===== Parse CLI Arguments =====
+for ARG in "$@"; do
+  case "$ARG" in
+    --users=*)
+      INCLUDE_USERS="${ARG#--users=}"
+      ;;
+  esac
+done
+
 # ===== Defaults =====
 DB_SQ3="${DB_SQ3:-/home/clp/htdocs/app/data/db.sq3}"
 RCLONE_CONF="${RCLONE_CONF:-/root/.config/rclone/rclone.conf}"
@@ -27,14 +36,18 @@ TEMP_DIR="${TEMP_DIR:-/tmp/clp-backup}"
 LOG_FILE="${LOG_FILE:-/var/log/clp-backup.log}"
 RETENTION_DAYS="${RETENTION_DAYS:-90}"
 EXCLUDE_DIRS="${EXCLUDE_DIRS:-vendor,node_modules,storage/logs}"
+INCLUDE_USERS="${INCLUDE_USERS:-}"
 
 DATE=$(date +%Y-%m-%d)
 TIME_SLOT=$(date +%H.%M)
+RUN_LOG_DIR="/var/log/clp-backup"
+RUN_LOG="$RUN_LOG_DIR/backup-${DATE}-${TIME_SLOT}.log"
+mkdir -p "$RUN_LOG_DIR"
 
 # ============================================================
 
 log() {
-  echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
+  echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE" >> "$RUN_LOG"
 }
 
 check_requirements() {
@@ -76,11 +89,15 @@ log "=========================================="
 
 mkdir -p "$TEMP_DIR"
 
-USERS=$(sqlite3 "$DB_SQ3" "
-  SELECT DISTINCT user FROM site
-  WHERE user NOT IN ('clp','mysql')
-  ORDER BY user;
-")
+if [ -n "$INCLUDE_USERS" ]; then
+  USERS=$(echo "$INCLUDE_USERS" | tr ',' '\n')
+else
+  USERS=$(sqlite3 "$DB_SQ3" "
+    SELECT DISTINCT user FROM site
+    WHERE user NOT IN ('clp','mysql')
+    ORDER BY user;
+  ")
+fi
 
 for SITE_USER in $USERS; do
 
@@ -165,3 +182,6 @@ rm -rf "$TEMP_DIR"
 log "=========================================="
 log "Backup Job Finished: $(date '+%Y-%m-%d %H:%M:%S')"
 log "=========================================="
+
+rclone copy "$RUN_LOG" "$REMOTE_BASE/$DATE/$TIME_SLOT/" \
+  --config "$RCLONE_CONF" >> "$LOG_FILE" 2>&1

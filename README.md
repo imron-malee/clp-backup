@@ -92,6 +92,20 @@ crontab -e
 0 2 1,15 * * /usr/local/bin/clp-backup.sh
 ```
 
+## Usage
+
+Backup all sites (default):
+```bash
+clp-backup.sh
+```
+
+Backup specific sites only:
+```bash
+clp-backup.sh --users="site-user1,site-user2"
+```
+
+> CLI `--users` overrides `INCLUDE_USERS` in config file.
+
 ## Backup Structure
 ```
 your-backup-folder/

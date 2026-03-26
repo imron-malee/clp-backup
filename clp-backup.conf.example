@@ -31,6 +31,9 @@ RETENTION_DAYS=90
 # Directories to exclude from files backup (comma separated)
 EXCLUDE_DIRS="vendor,node_modules,storage/logs"
 
+# Limit backup to specific site users (comma separated), leave empty to backup all
+# INCLUDE_USERS="site-user1,site-user2"
+
 # ----- Paths (usually no need to change) -----
 DB_SQ3="/home/clp/htdocs/app/data/db.sq3"
 TEMP_DIR="/tmp/clp-backup"
